@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Calistung - Menghitung Buah</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: #f0fdf4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .game-container {
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            padding: 30px;
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            border: 4px solid #4ade80;
+        }
+
+        .header {
+            background-color: #facc15;
+            padding: 15px;
+            border-radius: 15px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 0 #ca8a04;
+        }
+
+        .level-indicator {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .display-box {
+            background-color: #fff;
+            border: 3px solid #cbd5e1;
+            border-radius: 15px;
+            padding: 30px 20px;
+            min-height: 150px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            font-size: 50px; /* Ukuran emoji buah */
+            margin-bottom: 25px;
+            user-select: none;
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .btn-option {
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 24px;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #1d4ed8;
+            transition: all 0.1s ease;
+        }
+
+        .btn-option:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #1d4ed8;
+        }
+
+        .feedback {
+            font-size: 22px;
+            font-weight: bold;
+            margin-top: 15px;
+            min-height: 33px;
+        }
+
+        .correct { color: #22c55e; }
+        .wrong { color: #ef4444; }
+
+        .btn-next {
+            background-color: #22c55e;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #16a34a;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .btn-next:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #16a34a;
+        }
+
+        /* Confetti/Win Screen */
+        .win-screen {
+            display: none;
+        }
+
+        .win-screen h2 {
+            color: #22c55e;
+            font-size: 28px;
+        }
+
+        .btn-restart {
+            background-color: #ec4899;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #db2777;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <div id="game-box">
+        <div class="header">Menghitung Buah 🍎</div>
+        <div class="level-indicator" id="level-text">Level 1 dari 10</div>
+        
+        <div class="display-box" id="item-display">
+            </div>
+
+        <div class="options-container" id="options-box">
+            </div>
+
+        <div class="feedback" id="feedback-text"></div>
+        <button class="btn-next" id="next-btn" onclick="nextLevel()">Lanjut ➡️</button>
+    </div>
+
+    <div id="win-box" class="win-screen">
+        <h2>Horeee! Kamu Hebat! 🎉🏆</h2>
+        <p style="font-size: 18px; color: #555;">Anak tersayang sudah berhasil menyelesaikan semua 10 level!</p>
+        <div style="font-size: 80px; margin: 20px 0;">👑🌟✨</div>
+        <button class="btn-restart" onclick="restartGame()">Main Lagi 🔄</button>
+    </div>
+</div>
+
+<script>
+    // Data 10 Level Game Berhitung
+    const levels = [
+        { id: 1, emoji: '🍎', count: 8, options: [6, 7, 8, 9] },
+        { id: 2, emoji: '🍊', count: 5, options: [4, 5, 6, 3] },
+        { id: 3, emoji: '🍉', count: 6, options: [5, 7, 6, 8] },
+        { id: 4, emoji: '🍓', count: 4, options: [3, 4, 5, 2] },
+        { id: 5, emoji: '🍌', count: 9, options: [8, 10, 7, 9] },
+        { id: 6, emoji: '🍇', count: 3, options: [2, 3, 4, 5] },
+        { id: 7, emoji: '🍍', count: 7, options: [6, 8, 7, 5] },
+        { id: 8, emoji: '🍒', count: 2, options: [1, 2, 3, 4] },
+        { id: 9, emoji: '🥭', count: 10, options: [8, 9, 10, 7] },
+        { id: 10, emoji: '🥑', count: 1, options: [0, 1, 2, 3] }
+    ];
+
+    let currentLevelIndex = 0;
+
+    const itemDisplay = document.getElementById('item-display');
+    const optionsBox = document.getElementById('options-box');
+    const feedbackText = document.getElementById('feedback-text');
+    const nextBtn = document.getElementById('next-btn');
+    const levelText = document.getElementById('level-text');
+    const gameBox = document.getElementById('game-box');
+    const winBox = document.getElementById('win-box');
+
+    function loadLevel() {
+        // Reset tampilan feedback dan tombol lanjut
+        feedbackText.textContent = '';
+        feedbackText.className = 'feedback';
+        nextBtn.style.display = 'none';
+        
+        const currentLevel = levels[currentLevelIndex];
+        levelText.textContent = `Level ${currentLevel.id} dari 10`;
+
+        // Tampilkan Emoji sesuai jumlah target
+        itemDisplay.innerHTML = '';
+        for (let i = 0; i < currentLevel.count; i++) {
+            itemDisplay.innerHTML += currentLevel.emoji;
+        }
+
+        // Tampilkan Tombol Pilihan Jawaban
+        optionsBox.innerHTML = '';
+        currentLevel.options.forEach(opt => {
+            const button = document.createElement('button');
+            button.className = 'btn-option';
+            button.textContent = opt;
+            button.onclick = () => checkAnswer(opt, button);
+            optionsBox.appendChild(button);
+        });
+    }
+
+    function checkAnswer(selectedOption, clickedButton) {
+        const currentLevel = levels[currentLevelIndex];
+        
+        // Kunci semua tombol pilihan biar ga bisa diklik lagi setelah menjawab
+        const buttons = document.querySelectorAll('.btn-option');
+        buttons.forEach(btn => btn.disabled = true);
+
+        if (selectedOption === currentLevel.count) {
+            feedbackText.textContent = "Hebat! Jawabanmu Benar 🥳🎉";
+            feedbackText.className = "feedback correct";
+            clickedButton.style.backgroundColor = "#22c55e"; // Ubah jadi hijau jika benar
+            clickedButton.style.boxShadow = "0 5px 0 #16a34a";
+            nextBtn.style.display = "inline-block";
+        } else {
+            feedbackText.textContent = "Yah, Coba Hitung Lagi Ya! 💪✨";
+            feedbackText.className = "feedback wrong";
+            clickedButton.style.backgroundColor = "#ef4444"; // Ubah jadi merah jika salah
+            clickedButton.style.boxShadow = "0 5px 0 #b91c1c";
+            
+            // Buka kembali tombol setelah 1.5 detik biar anak bisa coba lagi
+            setTimeout(() => {
+                buttons.forEach(btn => btn.disabled = false);
+                clickedButton.style.backgroundColor = "#3b82f6";
+                clickedButton.style.boxShadow = "0 5px 0 #1d4ed8";
+                feedbackText.textContent = "";
+            }, 1500);
+        }
+    }
+
+    function nextLevel() {
+        currentLevelIndex++;
+        if (currentLevelIndex < levels.length) {
+            loadLevel();
+        } else {
+            // Jika sudah level 10, tampilkan screen menang
+            gameBox.style.display = 'none';
+            winBox.style.display = 'block';
+        }
+    }
+
+    function restartGame() {
+        currentLevelIndex = 0;
+        gameBox.style.display = 'block';
+        winBox.style.display = 'none';
+        loadLevel();
+    }
+
+    // Jalankan game pertama kali
+    loadLevel();
+</script>
+
+</body>
+</html>
